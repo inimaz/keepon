@@ -1,0 +1,8 @@
+node_modules
+lib
+coverage
+docs
+data
+reports
+research_notes
+.git

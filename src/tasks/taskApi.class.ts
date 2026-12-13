@@ -2,15 +2,19 @@ import { IParams } from "queryParams.interface.js";
 import {
   ICreateTask,
   ITask,
+  ITaskApi,
+  ITaskPage,
   IUpdateTask,
   TaskStatus,
 } from "../types/task.interface.js";
 
-export class TaskApi {
+export class TaskApi implements ITaskApi {
   db: any;
+  archivedb: any;
 
-  constructor(db) {
+  constructor(db, archivedb?) {
     this.db = db;
+    this.archivedb = archivedb;
     this.ensureExternalIds();
   }
   ensureExternalIds() {
@@ -50,12 +54,7 @@ export class TaskApi {
     const tasks = await this.db.data.tasks;
     return this._getById(tasks, id);
   }
-  async getAll(params?: IParams): Promise<{
-    data: ITask[];
-    total: number;
-    limit: number;
-    offset: number;
-  }> {
+  async getAll(params?: IParams): Promise<ITaskPage> {
     params = {
       limit: 10,
       offset: 0,
@@ -181,6 +180,25 @@ export class TaskApi {
     const [deleted] = tasks.splice(index, 1);
     await this.db.write();
     return deleted;
+  }
+  async clearCompleted(): Promise<number> {
+    if (!this.archivedb) throw new Error("No archive to move completed tasks to.");
+    const done = this.db.data.tasks.filter((task: ITask) => task.status === TaskStatus.Done);
+    this.archivedb.data.tasks.push(...done);
+    this.db.data.tasks = this.db.data.tasks.filter(
+      (task: ITask) => task.status !== TaskStatus.Done
+    );
+    await this.archivedb.write();
+    await this.db.write();
+    return done.length;
+  }
+  async reindex(): Promise<void> {
+    const { data } = await this.getAll({ limit: Infinity });
+    data.forEach((task: ITask, index: number) => {
+      task.externalId = index + 1;
+    });
+    this.db.data.lastTaskId = data.length;
+    await this.db.write();
   }
 }
 

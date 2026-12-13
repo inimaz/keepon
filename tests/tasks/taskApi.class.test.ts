@@ -403,6 +403,34 @@ describe('TaskApi', () => {
     });
     
   });
+
+  describe('clearCompleted', () => {
+    it('moves done tasks to the archive', async () => {
+      const archivedb = { data: { tasks: [] }, write: vi.fn().mockResolvedValue(undefined) };
+      taskApi = new TaskApi(mockDb, archivedb);
+      expect(await taskApi.clearCompleted()).toBe(1);
+      expect(archivedb.data.tasks.map((t: any) => t.title)).toEqual(['Task 2']);
+      expect(mockDb.data.tasks.map((t: any) => t.title)).toEqual(['Task 1']);
+      expect(archivedb.write).toHaveBeenCalled();
+      expect(mockDb.write).toHaveBeenCalled();
+    });
+
+    it('fails without an archive', async () => {
+      await expect(taskApi.clearCompleted()).rejects.toThrow('archive');
+    });
+  });
+
+  describe('reindex', () => {
+    it('renumbers tasks 1..N by priority', async () => {
+      mockDb.data.tasks[0].externalId = 10;
+      mockDb.data.tasks[0].priority = 9;
+      mockDb.data.tasks[1].externalId = 20;
+      mockDb.data.tasks[1].priority = 0.2;
+      await taskApi.reindex();
+      expect(mockDb.data.tasks.map((t: any) => [t.title, t.externalId])).toEqual([['Task 1', 1], ['Task 2', 2]]);
+      expect(mockDb.data.lastTaskId).toBe(2);
+    });
+  });
 });
 
 function taskDto(data: any) {
@@ -436,4 +464,5 @@ describe('parseMinutes', () => {
   it.each(['0', '-5', 'soon'])('should reject "%s"', (value) => {
     expect(() => parseMinutes(value)).toThrow('Estimated time must be');
   });
+
 });

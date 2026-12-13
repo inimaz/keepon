@@ -1,7 +1,8 @@
 #! /usr/bin/env node
 
 import figlet from "figlet";
-import TaskCommands from "./tasks/taskCommands.class.js";
+import TaskCommands, { dataDir, remoteServer } from "./tasks/taskCommands.class.js";
+import { createServer } from "./server/index.js";
 import { parseMinutes, parseRating } from "./tasks/taskApi.class.js";
 import * as commander from "commander";
 import { IUpdateTask } from "task.interface.js";
@@ -177,6 +178,28 @@ program
   .action(async () => {
     await taskCommands.setUpConfig();
     await taskCommands.reindexTasks();
+  });
+
+program
+  .command("serve")
+  .description("Serve the web UI and its API, to use keepOn from a browser")
+  .option("-p, --port <int>", "port to listen on", "3000")
+  .option("-H, --host <host>", "address to listen on (0.0.0.0 for every network)", "127.0.0.1")
+  .action(async (options) => {
+    const port = parseInt(options.port, 10);
+    if (!(port > 0 && port < 65536)) throw new Error(`"${options.port}" isn't a port.`);
+    if (remoteServer()) {
+      throw new Error("KEEPON_SERVER is set, so this CLI uses a remote server. Unset it to serve local tasks.");
+    }
+    await taskCommands.setUpConfig();
+    const server = createServer({ db: taskCommands.db, archivedb: taskCommands.archivedb });
+    server.on("error", (err: NodeJS.ErrnoException) => {
+      console.error(err.code === "EADDRINUSE" ? `Port ${port} is already in use.` : err.message);
+      process.exit(1);
+    });
+    server.listen(port, options.host, () => {
+      console.log(`keepOn web UI on http://${options.host}:${port} (tasks in ${dataDir()})`);
+    });
   });
 
 // Stop quietly when the reader goes away, e.g. k show | head
