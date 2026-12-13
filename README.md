@@ -66,7 +66,7 @@ Tasks are stored in `~/.keepon`. Set `KEEPON_DIR` to store them somewhere else.
 ## Run the server with Docker
 
 ```sh
-docker compose up -d   # http://127.0.0.1:8001, tasks in ./data
+docker compose -f docker/compose.yaml up -d   # http://127.0.0.1:8001, tasks in docker/data
 ```
 
 ## Point the CLI at a server

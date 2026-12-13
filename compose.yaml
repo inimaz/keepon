@@ -1,8 +1,0 @@
-services:
-  keepon:
-    build: .
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:8001:3000"
-    volumes:
-      - ./data:/data

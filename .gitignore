@@ -130,3 +130,5 @@ dist
 .pnp.*
 
 lib/
+# Tasks of the Docker setup
+docker/data/
