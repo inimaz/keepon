@@ -42,12 +42,41 @@ Commands:
   delete <id>                                                                    Delete a task
   agenda|a                                                                       Show the agenda of today as if you had to do all the tasks today
   now                                                                            Show the task in progress, or the next one to start
+  serve [options]                                                                Serve the web UI and its API, to use keepOn from a browser
   reindex                                                                        Reindex tasks so that their IDs go from 1 to N
   help [command]                                                                 display help for command
 ```
 
 If no command is passed, by default it will show the dashboard (`k show` command). It lists the first 10 tasks; use `k show --all` to see all of them.
 ![alt text](https://raw.githubusercontent.com/inimaz/keepon/main/docs/media/keepOn-show.gif)
+
+# Use it from a browser
+
+`k serve` starts a web UI and a JSON API on the same tasks as the CLI. The page works on phones too: create, edit, start, pause, check, block, delete and archive tasks.
+
+```sh
+k serve                         # http://127.0.0.1:3000, this machine only
+k serve --host 0.0.0.0 -p 8080  # reachable from other devices on your network
+```
+
+The server has no login: only expose it on a network you trust.
+
+Tasks are stored in `~/.keepon`. Set `KEEPON_DIR` to store them somewhere else.
+
+## Run the server with Docker
+
+```sh
+docker compose -f docker/compose.yaml up -d   # http://127.0.0.1:8001, tasks in docker/data
+```
+
+## Point the CLI at a server
+
+Set `KEEPON_SERVER` and every `k` command works on the server's tasks instead of the local files, so the CLI and the browser share one list:
+
+```sh
+export KEEPON_SERVER=https://myserver.example.com
+k show
+```
 
 # How the priority is calculated
 

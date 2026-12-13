@@ -1,3 +1,5 @@
+import type { IParams } from "./queryParams.interface.js";
+
 export interface ITask {
   _id: string;
   externalId: number;
@@ -46,4 +48,24 @@ export interface IUpdateTask {
   status?: TaskStatus;
   startedAt?: Date;
   completedAt?: Date;
+}
+
+export interface ITaskPage {
+  data: ITask[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+/** What the CLI needs from a task store: the local file (TaskApi) or a server (RemoteTaskApi) */
+export interface ITaskApi {
+  get(id: string): Promise<ITask>;
+  getAll(params?: IParams): Promise<ITaskPage>;
+  create(data: ICreateTask): Promise<ITask>;
+  update(id: string, data: IUpdateTask): Promise<ITask>;
+  delete(id: string): Promise<ITask>;
+  /** Move completed tasks to the archive; returns how many were moved */
+  clearCompleted(): Promise<number>;
+  /** Renumber tasks 1..N in priority order */
+  reindex(): Promise<void>;
 }

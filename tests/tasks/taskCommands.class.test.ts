@@ -221,30 +221,28 @@ describe('TaskCommands', () => {
   });
 
   describe('clearCompletedTasks', () => {
-    it('should move completed tasks to archive', async () => {
-      const doneTask = { _id: '1', title: 'Done Task', status: TaskStatus.Pending, externalId: 1 };
-      const completedTask = { _id: '2', title: 'Completed', status: TaskStatus.Done, externalId: 2 };
-      mockTaskApi.getAll.mockResolvedValue({ data: [doneTask, completedTask] });
-
+    it('should archive completed tasks through the task API', async () => {
       await taskCommands.clearCompletedTasks();
-
-      expect(mockTaskApi.getAll).toHaveBeenCalledWith({ limit: Infinity });
-      expect(taskCommands.archivedb.data.tasks).toContain(completedTask);
+      expect(mockTaskApi.clearCompleted).toHaveBeenCalled();
     });
   });
 
   describe('reindexTasks', () => {
-    it('should reassign sequential externalIds', async () => {
-      const task1 = { _id: 'uuid-1', externalId: 10 };
-      const task2 = { _id: 'uuid-2', externalId: 20 };
-      mockTaskApi.getAll.mockResolvedValue({ data: [task1, task2] });
-
+    it('should reindex through the task API', async () => {
       await taskCommands.reindexTasks();
+      expect(mockTaskApi.reindex).toHaveBeenCalled();
+    });
+  });
 
-      expect(task1.externalId).toBe(1);
-      expect(task2.externalId).toBe(2);
-      expect(taskCommands.db.data.lastTaskId).toBe(2);
-      expect(mockTaskApi.getAll).toHaveBeenCalledWith({ limit: Infinity });
+  describe('setUpConfig', () => {
+    it('should use the remote server when KEEPON_SERVER is set', async () => {
+      process.env.KEEPON_SERVER = 'https://example.test:8443';
+      try {
+        await taskCommands.setUpConfig();
+        expect(taskCommands.taskAPi.constructor.name).toBe('RemoteTaskApi');
+      } finally {
+        delete process.env.KEEPON_SERVER;
+      }
     });
   });
 });

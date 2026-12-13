@@ -1,8 +1,10 @@
 import { TaskApi } from "./taskApi.class.js";
+import { RemoteTaskApi } from "./remoteTaskApi.class.js";
 import createDb from "../db.js";
 import {
   ICreateTask,
   ITask,
+  ITaskApi,
   IUpdateTask,
   TaskStatus,
 } from "../types/task.interface.js";
@@ -12,25 +14,31 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 
+/** Where tasks are stored: $KEEPON_DIR, or ~/.keepon */
+export const dataDir = (): string =>
+  process.env.KEEPON_DIR || path.join(os.homedir(), ".keepon");
+
+/** URL of a keepOn server to use instead of the local files, if set */
+export const remoteServer = (): string | undefined => process.env.KEEPON_SERVER || undefined;
+
 export default class TaskCommands {
   archivedb: any;
   db: any;
-  taskAPi: TaskApi;
+  taskAPi: ITaskApi;
   constructor() {}
 
   async setUpConfig(): Promise<void> {
-    const dirPath = path.join(os.homedir(), ".keepon");
-    // Create the directory if it doesn't exist
-    fs.mkdir(dirPath, { recursive: true }, (err) => {
-      if (err) {
-        throw err;
-      }
-    });
+    if (remoteServer()) {
+      this.taskAPi = new RemoteTaskApi(remoteServer());
+      return;
+    }
+    const dirPath = dataDir();
+    fs.mkdirSync(dirPath, { recursive: true });
     // Create the db
     this.db = await createDb(path.join(dirPath, "tasks.json"));
     // Create the archive db
     this.archivedb = await createDb(path.join(dirPath, "archive.tasks.json"));
-    this.taskAPi = new TaskApi(this.db);
+    this.taskAPi = new TaskApi(this.db, this.archivedb);
   }
 
   async showTasksDashboard(
@@ -96,28 +104,13 @@ export default class TaskCommands {
    * Archive all tasks that have been completed
    */
   async clearCompletedTasks() {
-    const tasks = await this.taskAPi.getAll({ limit: Infinity });
-    const completed = tasks.data.filter((task: ITask) => task.status === TaskStatus.Done);
-    this.archivedb.data.tasks.push(...completed);
-    this.db.data.tasks = this.db.data.tasks.filter(
-      (task: ITask) => task.status !== TaskStatus.Done
-    );
-    await this.db.write();
-    await this.archivedb.write();
+    await this.taskAPi.clearCompleted();
   }
   /**
    * Reindex tasks so that their IDs go from 1 to N
    */
   async reindexTasks() {
-    // Get all tasks
-    const tasks = await this.taskAPi.getAll({ limit: Infinity });
-    let newId = 1;
-    tasks.data.forEach(async (task: ITask) => {
-      task.externalId = newId;
-      newId += 1;
-    });
-    this.db.data.lastTaskId = newId - 1;
-    await this.db.write();
+    await this.taskAPi.reindex();
   }
 
   /**

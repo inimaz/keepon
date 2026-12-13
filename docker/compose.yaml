@@ -1,0 +1,12 @@
+# Run from the repo root: docker compose -f docker/compose.yaml up -d
+# Tasks are stored in docker/data.
+services:
+  keepon:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8001:3000"
+    volumes:
+      - ./data:/data
