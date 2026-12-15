@@ -3,150 +3,196 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#f8fafd" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
 <title>keepOn</title>
 <style>
   :root {
-    /* From the logo: black and #004AAD blue on white */
-    --bg: #f4f6fa; --surface: #ffffff; --ink: #000000; --muted: #5c6370; --line: #dfe3ea;
-    --accent: #004aad; --accent-ink: #ffffff; --accent-soft: #e5edf9;
-    --ok: #2f9e44; --warn: #d9480f; --hot: #c92a2a; --blocked: #868e96;
-    --radius: 14px; --shadow: 0 1px 2px rgb(0 0 0 / .05), 0 4px 16px rgb(0 0 0 / .04);
+    color-scheme: light dark;
+    /* From the logo: black and #004AAD blue on white. Blue is only for "act" and "active". */
+    --bg: #f8fafd; --surface: #ffffff; --ink: #090c12; --muted: #565e6c; --line: #dde2ea;
+    --control: #747d8d; /* outlines of controls: at least 3:1 on --bg and --surface */
+    --accent: #004aad; --accent-ink: #ffffff; --hover: #eaeff7;
+    --danger: #b3261e; --danger-ink: #ffffff;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0b0d12; --surface: #151922; --ink: #f2f4f8; --muted: #9aa3b2; --line: #262c38;
-      --accent: #5b9bff; --accent-ink: #0b0d12; --accent-soft: #14243f;
-      --ok: #51cf66; --warn: #ff922b; --hot: #ff6b6b; --blocked: #868e96;
-      --shadow: none;
+      --bg: #0b0d12; --surface: #151922; --ink: #f0f3f8; --muted: #9aa3b2; --line: #262c38;
+      --control: #7b8596;
+      --accent: #6ea6ff; --accent-ink: #0b0d12; --hover: #1d2330;
+      --danger: #ff8d85; --danger-ink: #0b0d12;
     }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; }
   body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font: 16px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(96px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+    margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 var(--sans);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(112px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
   }
-  main { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+  main { max-width: 680px; margin: 0 auto; padding: 0 20px; }
   button { font: inherit; color: inherit; cursor: pointer; }
-  header { display: flex; align-items: center; justify-content: space-between; padding: 20px 0 12px; }
-  h1 { font: 800 24px/1 Georgia, "Times New Roman", serif; letter-spacing: -.02em; margin: 0; }
-  h1 span { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  h1 span { color: var(--accent); }
+  svg { display: block; }
+  code { font-size: .95em; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  header { display: flex; align-items: center; gap: 8px; padding: 16px 0; }
+  h1 { font: 800 22px/1 var(--serif); letter-spacing: -.02em; margin: 0 auto 0 0; }
+  h1 span { font-family: var(--sans); color: var(--accent); }
   .icon-btn {
-    border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
-    width: 40px; height: 40px; display: grid; place-items: center; font-size: 18px;
+    border: 0; background: transparent; color: var(--muted); border-radius: 10px;
+    width: 44px; height: 44px; display: grid; place-items: center; flex: none; padding: 0;
   }
-  .icon-btn.spin { animation: spin .6s linear infinite; }
+  .icon-btn.spin svg { animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  .now {
-    background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow);
-    border: 1px solid var(--line); padding: 16px; margin-bottom: 20px;
-  }
-  .now.active { border-color: var(--accent); background: linear-gradient(var(--accent-soft), var(--surface) 70%); }
-  .now .label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
-  .now .title { font-size: 20px; font-weight: 650; margin: 4px 0 2px; overflow-wrap: anywhere; }
-  .now .desc { color: var(--muted); margin: 0 0 8px; overflow-wrap: anywhere; }
-  .now .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-  .now .timer { font-variant-numeric: tabular-nums; font-size: 15px; color: var(--accent); font-weight: 600; }
-
   .btn {
-    border: 1px solid var(--line); background: var(--surface); border-radius: 10px;
-    padding: 9px 14px; font-weight: 550; min-height: 40px;
+    border: 1px solid var(--control); background: transparent; border-radius: 10px;
+    padding: 9px 18px; font-weight: 600; min-height: 44px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-  .btn.danger { color: var(--hot); }
+  .btn.quiet { border-color: transparent; color: var(--muted); }
+  @media (hover: hover) {
+    .icon-btn:hover, .btn:not(.primary):hover { background: var(--hover); color: var(--ink); }
+    .btn.primary:hover { filter: brightness(1.12); }
+  }
 
-  .tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
+  .banner {
+    display: flex; align-items: center; gap: 12px; justify-content: space-between;
+    border: 1px solid var(--danger); border-radius: 10px; padding: 8px 8px 8px 14px; margin-bottom: 8px;
+  }
+
+  /* The task to do now: the loudest thing on the page */
+  .now {
+    padding: clamp(20px, 5vw, 48px) 0 clamp(36px, 7vw, 64px);
+  }
+  .now .label { font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+  .now.active .label { color: var(--accent); }
+  .now h2 {
+    font: 700 clamp(28px, 6.5vw, 42px)/1.12 var(--serif); letter-spacing: -.02em;
+    margin: 0; overflow-wrap: anywhere; text-wrap: balance;
+  }
+  .now h2:focus { outline: none; }
+  .now .desc { color: var(--muted); margin: 12px 0 0; max-width: 60ch; overflow-wrap: anywhere; white-space: pre-line; }
+  .now .time { margin: 12px 0 0; font-variant-numeric: tabular-nums; }
+  .now .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  .now .actions .primary { min-width: 112px; }
+
+  .tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); }
   .tab {
-    border: 1px solid var(--line); background: transparent; border-radius: 999px;
-    padding: 6px 14px; font-size: 14px; white-space: nowrap; color: var(--muted);
+    border: 0; background: transparent; padding: 0; min-height: 44px; color: var(--muted);
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
   }
-  .tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-  .tab .count { opacity: .7; margin-left: 4px; }
+  .tab[aria-selected="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
+  .tab .count { font-weight: 400; color: var(--muted); margin-left: 6px; font-variant-numeric: tabular-nums; }
 
-  ul.tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  ul.tasks { list-style: none; margin: 0; padding: 0; }
   .task {
-    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-    display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: start;
-    padding: 12px 8px 12px 12px; box-shadow: var(--shadow);
+    display: grid; grid-template-columns: 44px 1fr auto auto; column-gap: 4px; align-items: start;
+    padding: 8px 0; margin-left: -10px; border-bottom: 1px solid var(--line);
   }
-  .task.in-progress { border-color: var(--accent); }
-  .check {
-    width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line);
-    background: transparent; margin-top: 1px; display: grid; place-items: center; padding: 0;
-    color: transparent; font-size: 14px; font-weight: 700;
+  .check { border: 0; background: transparent; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border-radius: 10px; }
+  .check span {
+    width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--control);
+    display: grid; place-items: center; color: transparent;
   }
-  .task.done .check { background: var(--ok); border-color: var(--ok); color: #fff; }
-  .task-body { min-width: 0; }
-  .task-title { font-weight: 600; overflow-wrap: anywhere; }
-  .task.done .task-title { text-decoration: line-through; color: var(--muted); font-weight: 500; }
-  .task-desc { color: var(--muted); font-size: 14px; overflow-wrap: anywhere;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 13px; color: var(--muted); margin-top: 6px; }
-  .meta .id { font-variant-numeric: tabular-nums; }
-  .pill { border-radius: 6px; padding: 0 6px; font-weight: 600; font-size: 12px; line-height: 20px; }
-  .pill.hot { background: color-mix(in srgb, var(--hot) 15%, transparent); color: var(--hot); }
-  .pill.warn { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); }
-  .pill.cool { background: color-mix(in srgb, var(--muted) 15%, transparent); }
-  .pill.going { background: var(--accent); color: var(--accent-ink); }
-  .pill.blocked { background: color-mix(in srgb, var(--blocked) 20%, transparent); }
-  .more { border: 0; background: transparent; width: 36px; height: 36px; border-radius: 8px; font-size: 20px; color: var(--muted); }
+  .task.done .check span { background: var(--muted); border-color: var(--muted); color: var(--bg); }
+  @media (hover: hover) { .check:hover span { border-color: var(--ink); } }
+  .task-body { min-width: 0; padding: 10px 0 8px; }
+  .task-title { overflow-wrap: anywhere; font-weight: 550; }
+  .task.done .task-title { text-decoration: line-through; color: var(--muted); font-weight: 400; }
+  .meta { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  /* One-click action for mouse and keyboard; on touch it is in the task's menu */
+  .row-action { display: none; }
+  @media (hover: hover) {
+    .row-action { display: inline-flex; opacity: 0; }
+    .task:hover .row-action, .task:focus-within .row-action { opacity: 1; }
+  }
 
-  .empty { text-align: center; color: var(--muted); padding: 32px 16px; }
-  .footer-actions { display: flex; justify-content: center; margin-top: 16px; }
+  .empty { color: var(--muted); padding: 24px 0; }
+  .archive { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  .hint { font-size: 14px; color: var(--muted); font-weight: 400; margin: 0; }
+  footer { margin-top: 32px; }
+  @media (hover: none) { footer { display: none; } }
 
-  .fab {
-    position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom));
-    background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 999px;
-    height: 56px; padding: 0 22px; font-weight: 650; font-size: 16px;
-    box-shadow: 0 6px 20px rgb(0 0 0 / .2); display: flex; align-items: center; gap: 6px;
+  @media (max-width: 700px) {
+    #add {
+      position: fixed; z-index: 1; right: max(20px, env(safe-area-inset-right));
+      bottom: calc(20px + env(safe-area-inset-bottom)); min-height: 52px; padding: 0 20px;
+      box-shadow: 0 4px 16px rgb(0 0 0 / .22);
+    }
+    #add:not(.primary) { background: var(--surface); }
   }
 
   dialog {
-    border: 0; border-radius: 18px; padding: 0; width: min(560px, calc(100% - 24px));
-    background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgb(0 0 0 / .3);
+    border: 1px solid var(--line); border-radius: 16px; padding: 24px; width: min(520px, calc(100% - 24px));
+    background: var(--surface); color: var(--ink);
   }
-  dialog::backdrop { background: rgb(0 0 0 / .4); }
+  dialog::backdrop { background: rgb(5 8 14 / .5); }
+  dialog h2 { margin: 0; font: 700 22px/1.25 var(--serif); overflow-wrap: anywhere; }
   @media (max-width: 600px) {
-    dialog { margin: auto 0 0; width: 100%; max-width: 100%; border-radius: 18px 18px 0 0;
-      padding-bottom: env(safe-area-inset-bottom); }
+    dialog { margin: auto 0 0; width: 100%; max-width: 100%; border-radius: 16px 16px 0 0; border-width: 1px 0 0;
+      padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); }
   }
-  form.task-form { padding: 20px; display: grid; gap: 14px; }
-  form.task-form h2 { margin: 0; font-size: 18px; }
-  label { display: grid; gap: 6px; font-size: 14px; font-weight: 550; }
+  .task-form { display: grid; gap: 16px; }
+  .field { display: grid; gap: 6px; }
+  .field label { font-weight: 600; }
   input[type="text"], input[type="number"], textarea {
-    font: inherit; font-size: 16px; color: var(--ink); background: var(--bg);
-    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%;
+    font: inherit; color: var(--ink); background: var(--bg);
+    border: 1px solid var(--control); border-radius: 10px; padding: 10px 12px; width: 100%; min-height: 44px;
   }
-  textarea { resize: vertical; min-height: 64px; }
-  .range-row { display: grid; grid-template-columns: 1fr 2.5ch; gap: 12px; align-items: center; }
-  .range-row output { font-variant-numeric: tabular-nums; font-weight: 650; text-align: right; }
-  input[type="range"] { accent-color: var(--accent); width: 100%; }
-  .hint { font-size: 13px; color: var(--muted); font-weight: 400; }
+  [aria-invalid="true"] { border-color: var(--danger) !important; }
+  textarea { resize: vertical; min-height: 72px; }
+  /* 1-10 in one tap, shown as dots. Real radio buttons, so arrow keys and screen readers work as usual */
+  .rating { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .rating legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+  .scale { display: grid; grid-template-columns: repeat(10, 1fr) 3ch; align-items: center; margin-left: -6px; max-width: 360px; }
+  .scale label { position: relative; display: grid; place-items: center; min-height: 44px; cursor: pointer; border-radius: 10px; }
+  .scale input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .scale span { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--control); }
+  /* Filled up to the chosen one */
+  .scale label:has(:checked) span, .scale label:has(~ label :checked) span { background: var(--accent); border-color: var(--accent); }
+  .scale label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .scale output { font-size: 20px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  @media (hover: hover) { .scale label:hover span { border-color: var(--ink); } }
+  @media (forced-colors: active) {
+    .scale label:has(:checked) span, .scale label:has(~ label :checked) span { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
+  }
+  details > summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weight: 600; }
+  .form-error { color: var(--danger); margin: 0; font-weight: 600; }
   .form-actions { display: flex; gap: 8px; justify-content: flex-end; }
 
-  .menu { padding: 8px; }
-  .menu h2 { font-size: 15px; margin: 8px 12px 6px; overflow-wrap: anywhere; }
-  .menu button {
+  .menu p { margin: 8px 0 0; overflow-wrap: anywhere; white-space: pre-line; }
+  .menu .items { margin: 16px -12px 0; }
+  .menu .items button {
     display: block; width: 100%; text-align: left; border: 0; background: transparent;
-    padding: 14px 12px; border-radius: 10px; font-size: 16px;
+    padding: 10px 12px; min-height: 44px; border-radius: 10px;
   }
-  .menu button:hover, .menu button:focus-visible { background: var(--bg); }
-  .menu button.danger { color: var(--hot); }
+  .menu .items button:hover { background: var(--hover); }
+  .menu .items button.danger { color: var(--danger); }
+
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; margin: 20px 0; }
+  .keys dt, .keys dd { margin: 0; }
+  kbd { font: 600 14px/1 var(--sans); border: 1px solid var(--control); border-radius: 6px; padding: 4px 8px; display: inline-block; min-width: 28px; text-align: center; }
+  .toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  .toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
 
   .toast {
-    position: fixed; left: 50%; transform: translateX(-50%);
-    bottom: calc(92px + env(safe-area-inset-bottom)); background: var(--ink); color: var(--bg);
-    padding: 10px 16px; border-radius: 10px; font-size: 14px; max-width: calc(100% - 32px);
-    opacity: 0; pointer-events: none; transition: opacity .2s;
+    position: fixed; z-index: 2; left: 50%; transform: translateX(-50%);
+    bottom: calc(24px + env(safe-area-inset-bottom)); background: var(--ink); color: var(--bg);
+    padding: 4px 16px; min-height: 48px; border-radius: 10px; width: max-content; max-width: calc(100% - 32px);
+    display: flex; align-items: center; gap: 12px;
+    visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s;
   }
-  .toast.show { opacity: 1; }
-  .toast.error { background: var(--hot); color: #fff; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 700px) { .toast { bottom: calc(84px + env(safe-area-inset-bottom)); } }
+  .toast.show { visibility: visible; opacity: 1; }
+  .toast.error { background: var(--danger); color: var(--danger-ink); }
+  .toast button { border: 0; background: transparent; font-weight: 700; text-decoration: underline; min-height: 44px; padding: 0 8px; margin-right: -8px; }
+  .toast button:focus-visible { outline-color: currentColor; outline-offset: -4px; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -154,57 +200,87 @@
 <main>
   <header>
     <h1>keep<span>On</span></h1>
-    <button class="icon-btn" id="refresh" aria-label="Refresh" title="Refresh">↻</button>
+    <button class="icon-btn" id="refresh" aria-label="Refresh" title="Refresh">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.7M20 4v7h-7"/></svg>
+    </button>
+    <button class="btn" id="add">New task</button>
   </header>
 
-  <section id="now" class="now" aria-live="polite"></section>
+  <div class="banner" id="banner" role="alert" hidden></div>
+  <section id="now" class="now" aria-label="Now"><p class="label">Loading your tasks…</p></section>
 
-  <nav class="tabs" role="tablist">
-    <button class="tab" role="tab" data-filter="active" aria-selected="true">To do<span class="count"></span></button>
-    <button class="tab" role="tab" data-filter="blocked" aria-selected="false">Blocked<span class="count"></span></button>
-    <button class="tab" role="tab" data-filter="done" aria-selected="false">Done<span class="count"></span></button>
-  </nav>
+  <div id="rest" hidden>
+    <div class="tabs" role="tablist" aria-label="Other tasks">
+      <button class="tab" role="tab" id="tab-later" data-filter="later" aria-controls="panel">Later<span class="count"></span></button>
+      <button class="tab" role="tab" id="tab-blocked" data-filter="blocked" aria-controls="panel">Blocked<span class="count"></span></button>
+      <button class="tab" role="tab" id="tab-done" data-filter="done" aria-controls="panel">Done<span class="count"></span></button>
+    </div>
+    <div id="panel" role="tabpanel"></div>
+  </div>
 
-  <ul class="tasks" id="tasks"></ul>
-  <div class="footer-actions" id="footer-actions"></div>
+  <footer><button class="btn quiet" id="help" style="margin-left:-18px">Keyboard shortcuts</button></footer>
 </main>
 
-<button class="fab" id="add"><span aria-hidden="true">＋</span> New task</button>
-
-<dialog id="task-dialog">
-  <form class="task-form" method="dialog" id="task-form">
+<dialog id="task-dialog" aria-labelledby="form-title">
+  <form class="task-form" method="dialog" id="task-form" novalidate>
     <h2 id="form-title">New task</h2>
-    <label>Title
-      <input type="text" name="title" required autocomplete="off" enterkeyhint="next">
-    </label>
-    <label>Description <span class="hint">optional</span>
-      <textarea name="description" rows="2"></textarea>
-    </label>
-    <label>Urgency <span class="hint">how soon it must be done</span>
-      <span class="range-row"><input type="range" name="urgency" min="1" max="10" value="5"><output>5</output></span>
-    </label>
-    <label>Importance <span class="hint">how much it matters</span>
-      <span class="range-row"><input type="range" name="importance" min="1" max="10" value="5"><output>5</output></span>
-    </label>
-    <label>Estimated time (minutes)
-      <input type="number" name="estimatedTime" min="1" step="1" value="5" inputmode="numeric" required>
-    </label>
+    <div class="field">
+      <label for="f-title">Title</label>
+      <input type="text" id="f-title" name="title" required autocomplete="off" enterkeyhint="done">
+    </div>
+    <fieldset class="rating" data-rating="urgency">
+      <legend>Urgency <span class="hint">1 can wait, 10 is right now</span></legend>
+    </fieldset>
+    <fieldset class="rating" data-rating="importance">
+      <legend>Importance <span class="hint">1 is minor, 10 is crucial</span></legend>
+    </fieldset>
+    <div class="field">
+      <label for="f-time">Estimated time <span class="hint">in minutes</span></label>
+      <input type="number" id="f-time" name="estimatedTime" min="1" step="1" value="5" inputmode="numeric" required aria-describedby="form-rank">
+    </div>
+    <p class="hint" id="form-rank"></p>
+    <details id="form-details">
+      <summary>Description <span class="hint">optional</span></summary>
+      <textarea name="description" rows="2" aria-label="Description"></textarea>
+    </details>
+    <p class="form-error" id="form-error" role="alert"></p>
     <div class="form-actions">
-      <button class="btn" type="button" id="form-cancel">Cancel</button>
+      <button class="btn quiet" type="button" id="form-cancel">Cancel</button>
       <button class="btn primary" type="submit" id="form-submit">Create</button>
     </div>
   </form>
 </dialog>
 
-<dialog id="menu-dialog">
+<dialog id="menu-dialog" aria-labelledby="menu-title">
   <div class="menu" id="menu"></div>
 </dialog>
 
-<div class="toast" id="toast" role="status"></div>
+<dialog id="help-dialog" aria-labelledby="help-title">
+  <h2 id="help-title">Keyboard shortcuts</h2>
+  <dl class="keys">
+    <dt><kbd>N</kbd></dt><dd>New task</dd>
+    <dt><kbd>S</kbd></dt><dd>Start or pause the top task</dd>
+    <dt><kbd>D</kbd></dt><dd>Mark the top task done</dd>
+    <dt><kbd>U</kbd></dt><dd>Undo, while the message is showing</dd>
+    <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Later, Blocked, Done</dd>
+    <dt><kbd>?</kbd></dt><dd>Show this list</dd>
+  </dl>
+  <label class="toggle"><input type="checkbox" id="keys-on"> Use these shortcuts</label>
+  <div class="form-actions"><button class="btn" id="help-close">Close</button></div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+<div class="sr-only" id="announce" role="status"></div>
 
 <script>
-const state = { tasks: [], filter: "active", editing: null, menuTask: null };
+const state = { tasks: [], loaded: false, filter: "later", editing: null, undo: null, busy: false };
 const $ = (sel) => document.querySelector(sel);
+
+// Browser storage can be unavailable (private mode): the page works without it
+const store = {
+  get(area, key) { try { return window[area].getItem(key); } catch { return null; } },
+  set(area, key, value) { try { value === null ? window[area].removeItem(key) : window[area].setItem(key, value); } catch {} },
+};
 
 // ---------- API ----------
 async function api(method, path, body) {
@@ -213,9 +289,14 @@ async function api(method, path, body) {
     opts.headers["Content-Type"] = "application/json";
     opts.body = JSON.stringify(body ?? {});
   }
-  const res = await fetch(path, opts);
+  let res;
+  try {
+    res = await fetch(path, opts);
+  } catch {
+    throw new Error("Can't reach the keepOn server. Check that k serve is still running.");
+  }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  if (!res.ok) throw new Error(data.error || `The server couldn't do that (error ${res.status}). Try again.`);
   return data;
 }
 
@@ -225,23 +306,58 @@ async function load() {
   try {
     const { data } = await api("GET", "/api/tasks");
     state.tasks = data;
+    state.loaded = true;
+    showBanner(null);
     render();
   } catch (err) {
-    toast(err.message, true);
+    showBanner(err.message);
   } finally {
     btn.classList.remove("spin");
   }
 }
 
-async function act(fn, message) {
+function showBanner(message) {
+  const banner = $("#banner");
+  const hadFocus = banner.contains(document.activeElement);
+  banner.hidden = !message;
+  if (message) {
+    const stale = state.loaded ? " This list may be out of date." : "";
+    banner.replaceChildren(el("span", {}, message + stale), el("button", { class: "btn", onclick: load }, "Retry"));
+    if (hadFocus) banner.querySelector("button").focus();
+    if (!state.loaded) $("#now").replaceChildren(el("h2", {}, "Your tasks didn't load"));
+  } else if (hadFocus) {
+    $("#refresh").focus();
+  }
+}
+
+/** Run a change, say what happened, and refresh. `message` may be a function of the result. */
+async function act(fn, message, undo) {
+  if (state.busy) return;
+  state.busy = true;
   try {
-    await fn();
-    if (message) toast(message);
+    const result = await fn();
+    toast(typeof message === "function" ? message(result) : message, { undo });
   } catch (err) {
-    toast(err.message, true);
+    toast(err.message, { error: true });
   }
   await load();
+  state.busy = false;
 }
+
+const url = (t, action) => `/api/tasks/${t.externalId}${action ? `/${action}` : ""}`;
+const setStatus = (t, status) => api("PATCH", url(t), { status });
+const start = (t) => act(() => api("POST", url(t, "start")), `Started "${t.title}"`);
+const pause = (t) => act(() => setStatus(t, "pending"), "Paused");
+const unblock = (t) => act(() => setStatus(t, "pending"), "Unblocked");
+const block = (t) => act(() => api("POST", url(t, "block")), "Blocked", () => setStatus(t, t.status));
+const complete = (t) => act(() => setStatus(t, "done"), (saved) => {
+  const spent = saved.timeSpent || 0;
+  return spent >= 60000 ? `Done in ${fmtDuration(spent)}. You estimated ${fmtMinutes(t.estimatedTime)}.` : "Done";
+}, () => setStatus(t, t.status));
+const reopen = (t) => act(() => setStatus(t, "pending"), "Moved back to your tasks", () => setStatus(t, "done"));
+const remove = (t) => {
+  if (confirm(`Delete "${t.title}"? This can't be undone.`)) act(() => api("DELETE", url(t)), "Deleted");
+};
 
 // ---------- Helpers ----------
 function el(tag, props = {}, ...children) {
@@ -251,11 +367,18 @@ function el(tag, props = {}, ...children) {
     else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
     else if (v !== undefined && v !== null && v !== false) node.setAttribute(k, v);
   }
-  for (const c of children.flat()) {
-    if (c !== null && c !== undefined && c !== false) node.append(c);
-  }
+  node.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
   return node;
 }
+
+/** Trusted, static SVG markup only: never pass task text here */
+function svg(markup) {
+  const tpl = document.createElement("template");
+  tpl.innerHTML = markup;
+  return tpl.content.firstElementChild;
+}
+const tickIcon = () => svg('<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l5 5 9-11"/></svg>');
+const moreIcon = () => svg('<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>');
 
 function spentMs(t) {
   let ms = t.timeSpent || 0;
@@ -263,201 +386,397 @@ function spentMs(t) {
   return ms;
 }
 
-function fmtDuration(ms) {
-  const min = Math.floor(ms / 60000);
+function fmtMinutes(min) {
   const h = Math.floor(min / 60);
-  return h > 0 ? `${h}h ${min % 60}m` : `${min}m`;
+  if (h === 0) return `${min} min`;
+  return min % 60 ? `${h} h ${min % 60} min` : `${h} h`;
+}
+const fmtDuration = (ms) => fmtMinutes(Math.floor(ms / 60000));
+
+function fmtAge(t) {
+  const days = Math.round((Date.now() - new Date(t.createdAt).getTime()) / 86400000);
+  return days <= 0 ? "Added today" : `Added ${days} ${days === 1 ? "day" : "days"} ago`;
 }
 
-function ageDays(t) {
-  return Math.round((Date.now() - new Date(t.createdAt).getTime()) / 86400000);
-}
-
-function priorityPill(t) {
-  if (t.status === "done" || t.status === "blocked") return null;
-  const p = t.priority;
-  const cls = p >= 2 ? "hot" : p > 1 ? "warn" : "cool";
-  return el("span", { class: `pill ${cls}`, title: "priority = urgency × importance ÷ minutes" }, `P ${p}`);
-}
+const round1 = (n) => Math.round(n * 10) / 10;
 
 let toastTimer;
-function toast(message, isError = false) {
-  const t = $("#toast");
-  t.textContent = message;
-  t.className = `toast show${isError ? " error" : ""}`;
+function toast(message, { error = false, undo = null } = {}) {
+  state.undo = undo;
+  const box = $("#toast");
+  box.className = `toast show${error ? " error" : ""}`;
+  box.replaceChildren(el("span", {}, message), ...(undo ? [el("button", { onclick: runUndo }, "Undo")] : []));
+  announce(undo && keysOn() ? `${message}. Press U to undo.` : message);
+  hideToastLater(error || undo ? 8000 : 3000);
+}
+function hideToastLater(ms) {
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (t.className = "toast"), isError ? 4000 : 2000);
+  toastTimer = setTimeout(() => {
+    // Don't take the message away while someone is on it
+    if ($("#toast").matches(":hover, :focus-within")) return hideToastLater(2000);
+    $("#toast").classList.remove("show");
+    state.undo = null;
+  }, ms);
+}
+async function runUndo() {
+  const undo = state.undo;
+  if (!undo || state.busy) return;
+  state.undo = null;
+  const fromToast = $("#toast").contains(document.activeElement);
+  await act(undo, "Undone");
+  // The Undo button is gone: continue from the top task
+  if (fromToast && document.activeElement === document.body) ($("#now button") || $("#now h2"))?.focus();
+}
+function announce(message) {
+  const region = $("#announce");
+  region.textContent = "";
+  setTimeout(() => (region.textContent = message), 60);
 }
 
 // ---------- Rendering ----------
+const isActive = (t) => t.status === "pending" || t.status === "in-progress";
+/** Same rule as `k now`: the task in progress, or else the pending one with the highest priority */
+const topTask = () =>
+  state.tasks.find((t) => t.status === "in-progress") || state.tasks.find((t) => t.status === "pending");
 const FILTERS = {
-  active: (t) => t.status === "pending" || t.status === "in-progress",
+  later: (t) => isActive(t) && t !== topTask(),
   blocked: (t) => t.status === "blocked",
   done: (t) => t.status === "done",
 };
 
+/** Rebuild the page, then put the keyboard focus back on the same control or its nearest neighbour */
 function render() {
+  const focused = document.activeElement;
+  const key = focused?.dataset?.key;
+  const row = focused?.closest?.(".task");
+  const rowIndex = row ? [...row.parentNode.children].indexOf(row) : -1;
+  const inNow = $("#now").contains(focused);
+  const inPanel = $("#panel").contains(focused);
+
   renderNow();
-  document.querySelectorAll(".tab").forEach((tab) => {
-    const f = tab.dataset.filter;
-    tab.setAttribute("aria-selected", String(f === state.filter));
-    tab.querySelector(".count").textContent = state.tasks.filter(FILTERS[f]).length;
-  });
+  renderList();
 
-  const list = $("#tasks");
-  const tasks = state.tasks.filter(FILTERS[state.filter]);
-  list.replaceChildren(...tasks.map(renderTask));
-  if (tasks.length === 0) {
-    const msg = { active: "Nothing to do. Add a task with the button below.", blocked: "No blocked tasks.", done: "No completed tasks yet." };
-    list.append(el("li", { class: "empty" }, msg[state.filter]));
-  }
-
-  const footer = $("#footer-actions");
-  footer.replaceChildren();
-  if (state.filter === "done" && tasks.length > 0) {
-    footer.append(el("button", { class: "btn", onclick: clearDone }, "Archive completed tasks"));
-  }
+  if (document.activeElement !== document.body || (!inNow && !inPanel)) return;
+  const rows = document.querySelectorAll(".task");
+  const target =
+    (key && document.querySelector(`[data-key="${key}"]`)) ||
+    (rowIndex >= 0 && rows[Math.min(rowIndex, rows.length - 1)]?.querySelector(".check")) ||
+    (inPanel && !$("#rest").hidden && $('.tab[aria-selected="true"]')) ||
+    $("#now button") || $("#now h2");
+  target?.focus({ preventScroll: !inPanel });
 }
 
 function renderNow() {
   const box = $("#now");
-  const current = state.tasks.find((t) => t.status === "in-progress");
-  const next = current ? null : state.tasks.find((t) => t.status === "pending");
-  const t = current || next;
-  box.classList.toggle("active", !!current);
+  const t = topTask();
+  const running = t?.status === "in-progress";
+  box.classList.toggle("active", running);
+  $("#add").classList.toggle("primary", !t); // with no task to act on, adding one is the main action
   if (!t) {
-    box.replaceChildren(el("div", { class: "label" }, "Up next"), el("div", { class: "title" }, "All clear 🎉"));
+    const blocked = state.tasks.filter(FILTERS.blocked).length;
+    const [title, text] =
+      state.tasks.length === 0
+        ? ["Nothing on your list", "Add a task with its urgency, importance and time. keepOn tells you which one to do first."]
+        : blocked > 0
+        ? ["Nothing you can start", `${blocked} blocked ${blocked === 1 ? "task is" : "tasks are"} waiting. Unblock one when it's ready.`]
+        : ["All clear", "Everything on your list is done."];
+    box.replaceChildren(el("div", {}, el("h2", { tabindex: "-1" }, title), el("p", { class: "desc" }, text)));
     return;
   }
-  const actions = current
+  const actions = running
     ? [
-        el("button", { class: "btn primary", onclick: () => act(() => api("POST", `/api/tasks/${t.externalId}/check`), "Done!") }, "✓ Done"),
-        el("button", { class: "btn", onclick: () => act(() => api("PATCH", `/api/tasks/${t.externalId}`, { status: "pending" }), "Paused") }, "Pause"),
+        el("button", { class: "btn primary", "data-key": "now-main", onclick: () => complete(t) }, "Done"),
+        el("button", { class: "btn", "data-key": "now-pause", onclick: () => pause(t) }, "Pause"),
       ]
-    : [el("button", { class: "btn primary", onclick: () => act(() => api("POST", `/api/tasks/${t.externalId}/start`), "Started") }, "▶ Start")];
+    : [el("button", { class: "btn primary", "data-key": "now-main", onclick: () => start(t) }, "Start")];
   box.replaceChildren(
-    el("div", { class: "label" }, current ? "In progress" : "Up next"),
-    el("div", { class: "title" }, t.title),
-    t.description ? el("p", { class: "desc" }, t.description) : null,
-    el("div", { class: "meta" },
-      current ? el("span", { class: "timer" }, `⏱ ${fmtDuration(spentMs(t))} of ${t.estimatedTime}m`) : el("span", {}, `⌛ ${t.estimatedTime} min`),
-      priorityPill(t)),
-    el("div", { class: "actions" }, actions)
+    el("div", {},
+      el("p", { class: "label" }, running ? "In progress" : "Up next"),
+      el("h2", { tabindex: "-1" }, t.title),
+      t.description && el("p", { class: "desc" }, t.description),
+      el("p", { class: "time", id: "time" })),
+    el("div", { class: "actions" }, actions,
+      el("button", { class: "icon-btn", "data-key": `more-${t.externalId}`, "aria-label": `More actions for "${t.title}"`, title: "More actions", onclick: () => openMenu(t) }, moreIcon()))
   );
+  updateTimer();
+}
+
+/** Only touches the text, so focus stays put and screen readers stay quiet */
+function updateTimer() {
+  const t = topTask();
+  const time = $("#time");
+  if (!t || !time) return;
+  const spent = Math.floor(spentMs(t) / 60000);
+  const over = spent - t.estimatedTime;
+  time.textContent =
+    t.status !== "in-progress" && spent === 0
+      ? fmtMinutes(t.estimatedTime)
+      : `${fmtMinutes(spent)} of ${fmtMinutes(t.estimatedTime)}${over > 0 ? `, ${fmtMinutes(over)} over` : ""}`;
+}
+
+function renderList() {
+  $("#rest").hidden = state.tasks.length === 0;
+  document.querySelectorAll(".tab").forEach((tab) => {
+    const selected = tab.dataset.filter === state.filter;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    tab.querySelector(".count").textContent = state.tasks.filter(FILTERS[tab.dataset.filter]).length;
+    if (selected) $("#panel").setAttribute("aria-labelledby", tab.id);
+  });
+
+  const tasks = state.tasks.filter(FILTERS[state.filter]);
+  if (tasks.length === 0) {
+    const msg = {
+      later: topTask() ? "Nothing after this one." : "No tasks waiting.",
+      blocked: "No blocked tasks. Block a task from its menu when you're waiting on someone.",
+      done: "Tasks you finish show up here.",
+    };
+    $("#panel").replaceChildren(el("p", { class: "empty" }, msg[state.filter]));
+    return;
+  }
+  $("#panel").replaceChildren(el("ul", { class: "tasks", role: "list" }, tasks.map(renderTask)));
+  if (state.filter === "done") {
+    $("#panel").append(el("div", { class: "archive" },
+      el("button", { class: "btn", "data-key": "archive", onclick: archiveDone }, "Archive completed tasks"),
+      el("p", { class: "hint" }, "Clears this list. Archived tasks can't be seen here.")));
+  }
 }
 
 function renderTask(t) {
   const done = t.status === "done";
   const spent = spentMs(t);
-  const age = ageDays(t);
+  const meta = [
+    `#${t.externalId}`,
+    t.status === "in-progress" && "In progress",
+    fmtMinutes(t.estimatedTime),
+    spent >= 60000 && `${fmtDuration(spent)} spent`,
+  ].filter(Boolean);
+  const quick = t.status === "pending" ? ["Start", start] : t.status === "blocked" ? ["Unblock", unblock] : null;
   return el("li", { class: `task ${t.status}` },
     el("button", {
-      class: "check",
+      class: "check", "data-key": `check-${t.externalId}`,
       "aria-label": done ? `Mark "${t.title}" as not done` : `Mark "${t.title}" as done`,
-      onclick: () => act(() => api("POST", `/api/tasks/${t.externalId}/check`)),
-    }, "✓"),
+      onclick: () => (done ? reopen(t) : complete(t)),
+    }, el("span", {}, tickIcon())),
     el("div", { class: "task-body" },
       el("div", { class: "task-title" }, t.title),
-      t.description ? el("div", { class: "task-desc" }, t.description) : null,
-      el("div", { class: "meta" },
-        el("span", { class: "id" }, `#${t.externalId}`),
-        t.status === "in-progress" ? el("span", { class: "pill going" }, "In progress") : null,
-        t.status === "blocked" ? el("span", { class: "pill blocked" }, "🚫 Blocked") : null,
-        priorityPill(t),
-        el("span", {}, `⌛ ${t.estimatedTime}m`),
-        spent >= 60000 ? el("span", {}, `⏱ ${fmtDuration(spent)}`) : null,
-        age > 0 ? el("span", {}, `${age}d`) : null)),
-    el("button", { class: "more", "aria-label": `Actions for "${t.title}"`, onclick: () => openMenu(t) }, "⋯")
+      el("div", { class: "meta" }, meta.join(" · "))),
+    quick
+      ? el("button", { class: "btn quiet row-action", "data-key": `quick-${t.externalId}`, "aria-label": `${quick[0]} "${t.title}"`, onclick: () => quick[1](t) }, quick[0])
+      : el("span"),
+    el("button", { class: "icon-btn", "data-key": `more-${t.externalId}`, "aria-label": `More actions for "${t.title}"`, title: "More actions", onclick: () => openMenu(t) }, moreIcon())
   );
+}
+
+function selectTab(filter, focus = false) {
+  state.filter = filter;
+  renderList();
+  if (focus) $(`.tab[data-filter="${filter}"]`).focus();
 }
 
 // ---------- Menu ----------
 function openMenu(t) {
-  state.menuTask = t;
-  const id = t.externalId;
-  const close = (fn) => () => { $("#menu-dialog").close(); fn(); };
   const items = [];
-  if (t.status === "pending") items.push(["▶ Start", () => act(() => api("POST", `/api/tasks/${id}/start`), "Started")]);
-  if (t.status === "in-progress") items.push(["⏸ Pause", () => act(() => api("PATCH", `/api/tasks/${id}`, { status: "pending" }), "Paused")]);
-  if (t.status === "blocked") items.push(["Unblock", () => act(() => api("PATCH", `/api/tasks/${id}`, { status: "pending" }), "Unblocked")]);
-  else if (t.status !== "done") items.push(["🚫 Mark blocked", () => act(() => api("POST", `/api/tasks/${id}/block`), "Blocked")]);
-  items.push(["✎ Edit", () => openForm(t)]);
-  items.push(["Delete", () => {
-    if (confirm(`Delete "${t.title}"? This can't be undone.`)) act(() => api("DELETE", `/api/tasks/${id}`), "Deleted");
-  }, "danger"]);
+  if (t.status === "pending") items.push(["Start", start]);
+  if (t.status === "in-progress") items.push(["Pause", pause]);
+  items.push(["Edit", openForm]);
+  if (t.status === "blocked") items.push(["Unblock", unblock]);
+  else if (t.status !== "done") items.push(["Mark as blocked", block]);
+  items.push(["Delete", remove, "danger"]);
+  const close = () => $("#menu-dialog").close();
   $("#menu").replaceChildren(
-    el("h2", {}, `#${id} ${t.title}`),
-    ...items.map(([label, fn, cls]) => el("button", { class: cls, onclick: close(fn) }, label)),
-    el("button", { onclick: () => $("#menu-dialog").close() }, "Cancel")
+    el("h2", { id: "menu-title" }, t.title),
+    el("p", { class: "hint" }, `#${t.externalId} · Urgency ${t.urgency} · Importance ${t.importance} · Priority ${round1(t.priority)} · ${fmtAge(t)}`),
+    ...(t.description ? [el("p", {}, t.description)] : []),
+    el("div", { class: "items" },
+      items.map(([label, fn, cls = ""]) => el("button", { class: cls, onclick: () => { close(); fn(t); } }, label)),
+      el("button", { onclick: close }, "Close"))
   );
   $("#menu-dialog").showModal();
 }
 
-$("#menu-dialog").addEventListener("click", (e) => {
-  if (e.target === e.currentTarget) e.currentTarget.close(); // tap on backdrop
-});
+for (const id of ["#menu-dialog", "#help-dialog"]) {
+  let pressedBackdrop = false;
+  const outside = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return e.target === e.currentTarget &&
+      (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+  };
+  $(id).addEventListener("pointerdown", (e) => (pressedBackdrop = outside(e)));
+  $(id).addEventListener("click", (e) => { if (pressedBackdrop && outside(e)) e.currentTarget.close(); });
+}
 
 // ---------- Form ----------
 const form = $("#task-form");
-form.querySelectorAll('input[type="range"]').forEach((input) => {
-  input.addEventListener("input", () => (input.nextElementSibling.value = input.value));
+const FIELDS = ["title", "description", "urgency", "importance", "estimatedTime"];
+const DRAFT = "keepon-draft";
+let saving = false;
+form.querySelectorAll(".rating").forEach((group) => {
+  const name = group.dataset.rating;
+  group.append(el("div", { class: "scale" }, Array.from({ length: 10 }, (_, i) =>
+    el("label", { title: i + 1 },
+      el("input", { type: "radio", name, value: i + 1, "aria-label": i + 1, checked: i + 1 === 5 && "" }), el("span"))),
+    el("output", { "aria-hidden": "true" }))); // the radio buttons already announce the value
 });
+const readForm = () => Object.fromEntries(FIELDS.map((name) => [name, form.elements[name].value]));
+let original = "";
+
+function fillForm(values) {
+  for (const name of FIELDS) if (values[name] !== undefined) form.elements[name].value = values[name] ?? "";
+}
+
+function ordinal(n) {
+  const suffix = { one: "st", two: "nd", few: "rd", other: "th" }[new Intl.PluralRules("en", { type: "ordinal" }).select(n)];
+  return `${n}${suffix}`;
+}
+
+/** Show what the ratings and the time lead to: the task's place in the list */
+function updateFormHints() {
+  const f = form.elements;
+  form.querySelectorAll(".rating").forEach((g) => (g.querySelector("output").textContent = f[g.dataset.rating].value));
+  const minutes = Number(f.estimatedTime.value);
+  const valid = Number.isInteger(minutes) && minutes >= 1;
+  const editing = state.editing;
+  if (!valid || (editing && !isActive(editing))) { $("#form-rank").textContent = ""; return; }
+  const priority = Math.floor((1000 * f.urgency.value * f.importance.value) / minutes) / 1000;
+  const place = (t) => state.tasks.findIndex((x) => x.externalId === t.externalId);
+  const others = state.tasks.filter((t) => isActive(t) && t.externalId !== editing?.externalId);
+  const ahead = others.filter((t) =>
+    t.priority > priority || (t.priority === priority && (!editing || place(t) < place(editing)))).length;
+  const rank = others.length ? `, ${ordinal(ahead + 1)} of ${others.length + 1} tasks to do` : "";
+  $("#form-rank").textContent = `Priority ${round1(priority)}${rank} (urgency × importance ÷ minutes)`;
+}
+
+function formError(message, field) {
+  form.querySelectorAll("[aria-invalid]").forEach((input) => input.removeAttribute("aria-invalid"));
+  $("#form-error").textContent = message;
+  if (!field) return;
+  field.setAttribute("aria-invalid", "true");
+  field.focus();
+}
 
 function openForm(task) {
   state.editing = task || null;
   form.reset();
+  formError("");
   $("#form-title").textContent = task ? `Edit #${task.externalId}` : "New task";
   $("#form-submit").textContent = task ? "Save" : "Create";
-  if (task) {
-    for (const name of ["title", "description", "urgency", "importance", "estimatedTime"]) {
-      form.elements[name].value = task[name] ?? "";
-    }
+  if (task) fillForm(task);
+  else {
+    try { fillForm(JSON.parse(store.get("sessionStorage", DRAFT)) ?? {}); } catch {}
   }
-  form.querySelectorAll('input[type="range"]').forEach((i) => (i.nextElementSibling.value = i.value));
+  $("#form-details").open = form.elements.description.value !== "";
+  original = JSON.stringify(readForm());
+  updateFormHints();
   $("#task-dialog").showModal();
   form.elements.title.focus();
 }
 
+form.addEventListener("input", () => {
+  updateFormHints();
+  if (!state.editing) store.set("sessionStorage", DRAFT, JSON.stringify(readForm()));
+});
+
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (saving) return;
   const f = form.elements;
+  const minutes = Number(f.estimatedTime.value);
+  if (!f.title.value.trim()) return formError("Give the task a title.", f.title);
+  if (!Number.isInteger(minutes) || minutes < 1) {
+    return formError("Estimated time must be a whole number of minutes, 1 or more.", f.estimatedTime);
+  }
+  formError("");
   const body = {
     title: f.title.value,
     description: f.description.value,
     urgency: Number(f.urgency.value),
     importance: Number(f.importance.value),
-    estimatedTime: Number(f.estimatedTime.value),
+    estimatedTime: minutes,
   };
-  const submit = $("#form-submit");
-  submit.disabled = true;
+  const editing = state.editing;
+  saving = true;
+  $("#form-submit").setAttribute("aria-disabled", "true");
   try {
-    if (state.editing) await api("PATCH", `/api/tasks/${state.editing.externalId}`, body);
-    else await api("POST", "/api/tasks", body);
+    if (editing) await api("PATCH", url(editing), body);
+    else {
+      await api("POST", "/api/tasks", body);
+      store.set("sessionStorage", DRAFT, null);
+    }
     $("#task-dialog").close();
-    toast(state.editing ? "Saved" : "Task created");
+    toast(editing ? "Saved" : "Task created");
     await load();
   } catch (err) {
-    toast(err.message, true);
+    formError(err.message);
   } finally {
-    submit.disabled = false;
+    saving = false;
+    $("#form-submit").removeAttribute("aria-disabled");
   }
 });
 
-$("#form-cancel").addEventListener("click", () => $("#task-dialog").close());
+// Cancel throws a new task's draft away; Esc keeps it for the next time the form opens
+$("#form-cancel").addEventListener("click", () => {
+  if (!state.editing) store.set("sessionStorage", DRAFT, null);
+  $("#task-dialog").close();
+});
+$("#task-dialog").addEventListener("cancel", (e) => {
+  if (saving || (state.editing && JSON.stringify(readForm()) !== original && !confirm("Discard your changes?"))) e.preventDefault();
+});
 
-async function clearDone() {
+function archiveDone() {
   const n = state.tasks.filter(FILTERS.done).length;
-  if (!confirm(`Archive ${n} completed task${n === 1 ? "" : "s"}?`)) return;
-  await act(() => api("POST", "/api/clear"), "Archived");
+  if (!confirm(`Archive ${n} completed ${n === 1 ? "task" : "tasks"}? You can't see or restore archived tasks from this page.`)) return;
+  act(() => api("POST", "/api/clear"), ({ archived }) => `Archived ${archived} ${archived === 1 ? "task" : "tasks"}`);
 }
 
+// ---------- Keyboard ----------
+// Single-key shortcuts can be turned off: they clash with speech input (WCAG 2.1.4)
+const keysOn = () => store.get("localStorage", "keepon-shortcuts") !== "off";
+function openHelp() {
+  $("#keys-on").checked = keysOn();
+  $("#help-dialog").showModal();
+}
+$("#keys-on").addEventListener("change", (e) => store.set("localStorage", "keepon-shortcuts", e.target.checked ? null : "off"));
+$("#help").addEventListener("click", openHelp);
+$("#help-close").addEventListener("click", () => $("#help-dialog").close());
+
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing || !keysOn()) return;
+  if ($("dialog[open]") || e.target.matches("input, textarea, select")) return;
+  const t = topTask();
+  const run = {
+    n: () => openForm(),
+    s: () => t && (t.status === "in-progress" ? pause(t) : start(t)),
+    d: () => t && complete(t),
+    u: runUndo,
+    1: () => state.loaded && selectTab("later"),
+    2: () => state.loaded && selectTab("blocked"),
+    3: () => state.loaded && selectTab("done"),
+    "?": openHelp,
+  }[e.key.toLowerCase()];
+  if (!run) return;
+  e.preventDefault();
+  run();
+});
+
 // ---------- Wiring ----------
-document.querySelectorAll(".tab").forEach((tab) =>
-  tab.addEventListener("click", () => { state.filter = tab.dataset.filter; render(); }));
+const tabs = [...document.querySelectorAll(".tab")];
+tabs.forEach((tab, i) => {
+  tab.addEventListener("click", () => selectTab(tab.dataset.filter));
+  tab.addEventListener("keydown", (e) => {
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    selectTab(tabs.at(next % tabs.length).dataset.filter, true);
+  });
+});
 $("#refresh").addEventListener("click", load);
 $("#add").addEventListener("click", () => openForm());
-// Keep the in-progress timer moving without hitting the server
-setInterval(() => { if (state.tasks.some((t) => t.status === "in-progress")) renderNow(); }, 30000);
+setInterval(updateTimer, 30000);
+// Pick up changes made with the CLI while this page was in the background
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && !state.busy && !saving) load();
+});
 
 load();
 </script>
