@@ -52,7 +52,7 @@ If no command is passed, by default it will show the dashboard (`k show` command
 
 # Use it from a browser
 
-`k serve` starts a web UI and a JSON API on the same tasks as the CLI. The page works on phones too: create, edit, start, pause, check, block, delete and archive tasks. Press `?` on the page to see its keyboard shortcuts.
+`k serve` starts a web UI and a JSON API on the same tasks as the CLI. The page works on phones too: create, edit, start, pause, check, block, delete and archive tasks. The Matrix tab places your tasks by urgency and importance (Eisenhower matrix), with bigger dots for longer tasks. Press `?` on the page to see its keyboard shortcuts.
 
 ```sh
 k serve                         # http://127.0.0.1:3000, this machine only
