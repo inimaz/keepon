@@ -82,7 +82,7 @@
   .now .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
   .now .actions .primary { min-width: 112px; }
 
-  .tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 0 clamp(14px, 4.5vw, 24px); border-bottom: 1px solid var(--line); }
   .tab {
     border: 0; background: transparent; padding: 0; min-height: 44px; color: var(--muted);
     border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
@@ -112,6 +112,38 @@
     .row-action { display: inline-flex; opacity: 0; }
     .task:hover .row-action, .task:focus-within .row-action { opacity: 1; }
   }
+
+  /* Eisenhower matrix: urgency →, importance ↑, dot area = estimated time */
+  .matrix { display: grid; grid-template-columns: 24px 1fr; gap: 6px; margin: 24px 0 0; --scale: 1; }
+  .plot { position: relative; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .plot::before, .plot::after { content: ""; position: absolute; background: var(--control); opacity: .6; }
+  .plot::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+  .plot::after { top: 50%; left: 0; right: 0; height: 1px; }
+  .quadrant { position: absolute; padding: 8px 10px; font-size: 14px; color: var(--muted); pointer-events: none; }
+  .axis { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); padding: 0 4px; }
+  .axis.y { writing-mode: vertical-rl; transform: rotate(180deg); padding: 4px 0; }
+  .axis.x { grid-column: 2; }
+  .dot {
+    position: absolute; transform: translate(-50%, -50%); border: 0; background: transparent; padding: 0;
+    min-width: 24px; min-height: 24px; display: grid; place-items: center; border-radius: 50%;
+  }
+  .disc {
+    display: grid; place-items: center; flex: none; font-size: 14px; font-weight: 700; line-height: 1; color: var(--ink);
+    width: calc(var(--d) * var(--scale) * 1px); height: calc(var(--d) * var(--scale) * 1px); border-radius: 50%;
+    border: 1.5px solid var(--control); background: color-mix(in srgb, var(--control) 35%, transparent);
+  }
+  .disc.top { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .dot .disc { box-shadow: 0 0 0 2px var(--surface); }
+  .dot:hover .disc, .dot:focus-visible .disc { border-color: var(--ink); }
+  .tip {
+    position: absolute; z-index: 300; pointer-events: none; width: max-content; max-width: min(260px, 90%);
+    background: var(--ink); color: var(--bg); border-radius: 8px; padding: 8px 12px; font-size: 14px; overflow-wrap: anywhere;
+  }
+  .tip strong { display: block; }
+  .key { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 8px; font-size: 14px; color: var(--muted); }
+  .key span { display: inline-flex; align-items: center; gap: 8px; }
+  @media (min-width: 701px) { .plot { aspect-ratio: 3 / 2; } .matrix { --scale: 1.25; } }
+  @media (forced-colors: active) { .disc.top { forced-color-adjust: none; background: Highlight; border-color: Highlight; } }
 
   .empty { color: var(--muted); padding: 24px 0; }
   .archive { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
@@ -168,7 +200,7 @@
 
   .menu p { margin: 8px 0 0; overflow-wrap: anywhere; white-space: pre-line; }
   .menu .items { margin: 16px -12px 0; }
-  .menu .items button {
+  .menu .items button { overflow-wrap: anywhere;
     display: block; width: 100%; text-align: left; border: 0; background: transparent;
     padding: 10px 12px; min-height: 44px; border-radius: 10px;
   }
@@ -214,6 +246,7 @@
       <button class="tab" role="tab" id="tab-later" data-filter="later" aria-controls="panel">Later<span class="count"></span></button>
       <button class="tab" role="tab" id="tab-blocked" data-filter="blocked" aria-controls="panel">Blocked<span class="count"></span></button>
       <button class="tab" role="tab" id="tab-done" data-filter="done" aria-controls="panel">Done<span class="count"></span></button>
+      <button class="tab" role="tab" id="tab-matrix" data-filter="matrix" aria-controls="panel">Matrix</button>
     </div>
     <div id="panel" role="tabpanel"></div>
   </div>
@@ -262,7 +295,7 @@
     <dt><kbd>S</kbd></dt><dd>Start or pause the top task</dd>
     <dt><kbd>D</kbd></dt><dd>Mark the top task done</dd>
     <dt><kbd>U</kbd></dt><dd>Undo, while the message is showing</dd>
-    <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Later, Blocked, Done</dd>
+    <dt><kbd>1</kbd> to <kbd>4</kbd></dt><dd>Later, Blocked, Done, Matrix</dd>
     <dt><kbd>?</kbd></dt><dd>Show this list</dd>
   </dl>
   <label class="toggle"><input type="checkbox" id="keys-on"> Use these shortcuts</label>
@@ -367,7 +400,7 @@ function el(tag, props = {}, ...children) {
     else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
     else if (v !== undefined && v !== null && v !== false) node.setAttribute(k, v);
   }
-  node.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
+  node.append(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false));
   return node;
 }
 
@@ -442,6 +475,7 @@ const FILTERS = {
   later: (t) => isActive(t) && t !== topTask(),
   blocked: (t) => t.status === "blocked",
   done: (t) => t.status === "done",
+  matrix: isActive,
 };
 
 /** Rebuild the page, then put the keyboard focus back on the same control or its nearest neighbour */
@@ -520,7 +554,8 @@ function renderList() {
     const selected = tab.dataset.filter === state.filter;
     tab.setAttribute("aria-selected", String(selected));
     tab.tabIndex = selected ? 0 : -1;
-    tab.querySelector(".count").textContent = state.tasks.filter(FILTERS[tab.dataset.filter]).length;
+    const count = tab.querySelector(".count");
+    if (count) count.textContent = state.tasks.filter(FILTERS[tab.dataset.filter]).length;
     if (selected) $("#panel").setAttribute("aria-labelledby", tab.id);
   });
 
@@ -530,8 +565,13 @@ function renderList() {
       later: topTask() ? "Nothing after this one." : "No tasks waiting.",
       blocked: "No blocked tasks. Block a task from its menu when you're waiting on someone.",
       done: "Tasks you finish show up here.",
+      matrix: "No tasks to place. Tasks to do show up here by urgency and importance.",
     };
     $("#panel").replaceChildren(el("p", { class: "empty" }, msg[state.filter]));
+    return;
+  }
+  if (state.filter === "matrix") {
+    $("#panel").replaceChildren(renderMatrix(tasks));
     return;
   }
   $("#panel").replaceChildren(el("ul", { class: "tasks", role: "list" }, tasks.map(renderTask)));
@@ -540,6 +580,88 @@ function renderList() {
       el("button", { class: "btn", "data-key": "archive", onclick: archiveDone }, "Archive completed tasks"),
       el("p", { class: "hint" }, "Clears this list. Archived tasks can't be seen here.")));
   }
+}
+
+/** Diameter in px. The area follows the time; very short and very long tasks stop at a usable size */
+const dotSize = (minutes) => Math.min(60, Math.max(10, 4 * Math.sqrt(minutes)));
+const disc = (size, top = false, text = "") =>
+  el("span", { class: `disc${top ? " top" : ""}`, style: `--d:${size.toFixed(1)}` }, String(text));
+
+function renderMatrix(tasks) {
+  const top = topTask();
+  const plot = el("div", { class: "plot", role: "group", "aria-label": "Tasks by urgency and importance" },
+    el("span", { class: "quadrant", style: "left:0;top:0" }, "Schedule"),
+    el("span", { class: "quadrant", style: "left:50%;top:0" }, "Do first"),
+    el("span", { class: "quadrant", style: "left:0;bottom:0" }, "Drop"),
+    el("span", { class: "quadrant", style: "left:50%;bottom:0" }, "Delegate"));
+  const hideTip = () => plot.querySelector(".tip")?.remove();
+
+  // Tasks with the same ratings share one dot: its size is their total time
+  const cells = new Map();
+  for (const t of tasks) {
+    const cell = `${t.urgency},${t.importance}`;
+    cells.set(cell, [...(cells.get(cell) ?? []), t]);
+  }
+  for (const [cell, group] of cells) {
+    const [first] = group;
+    const many = group.length > 1;
+    const minutes = group.reduce((sum, t) => sum + t.estimatedTime, 0);
+    const size = Math.max(dotSize(minutes), many ? 24 : 0);
+    const hasTop = group.includes(top);
+    const x = 50 + (first.urgency - 5.5) * 9.3;
+    const y = 50 - (first.importance - 5.5) * 9.3;
+    const title = many ? `${group.length} tasks` : first.title;
+    const facts = `Urgency ${first.urgency}, importance ${first.importance}, ${fmtMinutes(minutes)}${many ? " in total" : ""}`;
+    const showTip = (e) => {
+      hideTip();
+      const tip = el("div", { class: "tip", "aria-hidden": "true" }, el("strong", {}, title), facts,
+        many && group.slice(0, 5).map((t) => el("div", {}, `· ${t.title}`)),
+        group.length > 5 && el("div", {}, `and ${group.length - 5} more`));
+      plot.append(tip);
+      const dot = e.currentTarget;
+      const left = dot.offsetLeft - tip.offsetWidth / 2;
+      const above = dot.offsetTop - dot.offsetHeight / 2 - tip.offsetHeight - 6;
+      tip.style.left = `${Math.max(0, Math.min(left, plot.clientWidth - tip.offsetWidth))}px`;
+      tip.style.top = `${above >= 0 ? above : dot.offsetTop + dot.offsetHeight / 2 + 6}px`;
+    };
+    plot.append(el("button", {
+      class: "dot", "data-key": `dot-${cell}`,
+      // Small dots stay on top of big ones, so every dot can be reached
+      style: `left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;z-index:${100 - Math.round(size)}`,
+      "aria-label": [title, facts, hasTop && (top.status === "in-progress" ? "In progress" : "Up next"),
+        many && group.map((t) => t.title).join(", ")].filter(Boolean).join(". "),
+      onclick: () => { hideTip(); many ? openGroup(group) : openMenu(first); },
+      onpointerenter: (e) => e.pointerType === "mouse" && showTip(e),
+      onpointerleave: hideTip,
+      onfocus: (e) => e.currentTarget.matches(":focus-visible") && showTip(e),
+      onblur: hideTip,
+      onkeydown: (e) => e.key === "Escape" && hideTip(),
+    }, disc(size, hasTop, many ? group.length : "")));
+  }
+
+  return el("div", { class: "matrix" },
+    el("div", { class: "axis y", "aria-hidden": "true" }, el("span", {}, "1"), el("span", {}, "Importance"), el("span", {}, "10")),
+    plot,
+    el("div", { class: "axis x", "aria-hidden": "true" }, el("span", {}, "1"), el("span", {}, "Urgency"), el("span", {}, "10")),
+    el("div", { class: "key" },
+      el("span", {}, disc(dotSize(30), true), top.status === "in-progress" ? "In progress" : "Up next"),
+      el("span", {}, [5, 30, 120].map((m) => [disc(dotSize(m)), fmtMinutes(m)])),
+      [...cells.values()].some((group) => group.length > 1) &&
+        el("span", {}, "A number means several tasks with the same ratings.")));
+}
+
+/** Pick one of the tasks that share a dot in the matrix */
+function openGroup(group) {
+  const close = () => $("#menu-dialog").close();
+  $("#menu").replaceChildren(
+    el("h2", { id: "menu-title" }, `${group.length} tasks`),
+    el("p", { class: "hint" }, `Urgency ${group[0].urgency} · Importance ${group[0].importance}`),
+    el("div", { class: "items" },
+      group.map((t) => el("button", { onclick: () => { close(); openMenu(t); } },
+        t.title, el("span", { class: "hint" }, ` ${fmtMinutes(t.estimatedTime)}`))),
+      el("button", { onclick: close }, "Close"))
+  );
+  $("#menu-dialog").showModal();
 }
 
 function renderTask(t) {
@@ -752,6 +874,7 @@ document.addEventListener("keydown", (e) => {
     1: () => state.loaded && selectTab("later"),
     2: () => state.loaded && selectTab("blocked"),
     3: () => state.loaded && selectTab("done"),
+    4: () => state.loaded && selectTab("matrix"),
     "?": openHelp,
   }[e.key.toLowerCase()];
   if (!run) return;
