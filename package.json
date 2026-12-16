@@ -10,8 +10,14 @@
   "bin": {
     "k": "./lib/index.js"
   },
+  "files": [
+    "lib",
+    "!lib/**/*.map",
+    "web"
+  ],
   "scripts": {
     "build": "tsc",
+    "prepublishOnly": "rm -rf lib && pnpm build && pnpm test",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage --coverage.include \"src/**/*.ts\""
   },
